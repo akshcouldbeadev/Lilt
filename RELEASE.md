@@ -1,16 +1,19 @@
-﻿## Lilt for Windows
+﻿## Lilt 1.1 • Linux and macOS preview
 
-**Download Lilt.exe** for the standalone app or extract the portable ZIP for the app and guide. Open Lilt, play music in a compatible browser or app, and choose automatic lookup or a local lyrics file.
+Take the three-line lyrics overlay to Linux or Mac. This release keeps the Windows app from 1.0.0 and adds three desktop downloads.
 
-### Highlights
+| Download | For |
+| --- | --- |
+| Lilt-Linux-x86_64.tar.gz | Linux x86-64 with playerctl and a graphical desktop |
+| Lilt-macOS-arm64.zip | Apple silicon |
+| Lilt-macOS-x86_64.zip | Intel Mac |
+| Lilt.exe | Windows 10 and 11 |
 
-- Keep the current lyric centered, with one line on either side.
-- Switch between Devanagari and Hinglish without losing your place.
-- Match the overlay to album artwork, resize it, or hide the controls.
-- Save a timing correction for an individual song with Align.
+Extract the archive first. On Linux, run Lilt/Lilt. On Mac, open Lilt.app. The Mac builds are not notarized. See the [setup guide](https://github.com/akshcouldbeadev/Lilt#linux-and-macos) for dependencies and source instructions.
 
-### Compatibility
+- Follow MPRIS players and compatible browsers on Linux, or Music and Spotify on macOS.
+- Switch between Devanagari and Hinglish. Align lyrics, adjust opacity or resize the overlay.
+- Use manual search and the timer for Mac browsers. The new ports use a fixed gradient.
+- Auto lookup is opt-in and shares the current title and artist with LRCLIB.
 
-Requires a modern 64-bit Windows 10 or 11 PC with .NET Framework 4.8. Browser timing and seeking depend on the player. Automatic lookup sends the title and artist to LRCLIB. The portable build is unsigned.
-
-To check your download, compare the result of `Get-FileHash .\Lilt.exe` in PowerShell with **SHA256SUMS.txt**.
+Automated checks cover rendering, lyric progression, Hinglish and package startup. Live playback depends on player support. SHA256SUMS.txt covers the desktop downloads.
