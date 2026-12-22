@@ -1,0 +1,45 @@
+name: Universal Mac package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/universal-mac.yml']
+permissions:
+  contents: write
+jobs:
+  universal:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v1.1.0
+          persist-credentials: false
+      - name: Install signed universal Python
+        run: |
+          curl -fsSL https://www.python.org/ftp/python/3.12.10/python-3.12.10-macos11.pkg -o python.pkg
+          pkgutil --check-signature python.pkg | grep 'Developer ID Installer: Python Software Foundation'
+          sudo installer -pkg python.pkg -target /
+          /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12 -m venv .venv
+          source .venv/bin/activate
+          python -m pip install -r requirements.txt 'pyinstaller>=6.13,<7'
+      - name: Build both CPU architectures
+        run: |
+          source .venv/bin/activate
+          python lilt.py --test
+          python -m PyInstaller --windowed --name Lilt --target-arch universal2 --osx-bundle-identifier io.github.akshcouldbeadev.lilt --hidden-import certifi lilt.py
+          /usr/libexec/PlistBuddy -c 'Add :NSAppleEventsUsageDescription string Lilt follows Music and Spotify playback for lyric timing.' dist/Lilt.app/Contents/Info.plist
+          codesign --force --deep --sign - dist/Lilt.app
+          codesign --verify --deep dist/Lilt.app
+          find dist/Lilt.app -type f -print0 | while IFS= read -r -d '' file; do
+            if file -b "$file" | grep -q 'Mach-O'; then
+              lipo "$file" -verify_arch arm64 x86_64 || exit 1
+            fi
+          done
+          dist/Lilt.app/Contents/MacOS/Lilt --test
+          ditto -c -k --keepParent dist/Lilt.app Lilt-macOS-Universal.zip
+          shasum -a 256 Lilt-macOS-Universal.zip > macOS-Universal.sha256
+      - name: Add universal download to the desktop release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v1.1.0 Lilt-macOS-Universal.zip macOS-Universal.sha256
