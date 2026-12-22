@@ -8,17 +8,20 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
         include:
           - runner: ubuntu-22.04
             platform: Linux-x86_64
-          - runner: macos-15
+          - runner: macos-26
             platform: macOS-arm64
-          - runner: macos-15-intel
+          - runner: macos-26-intel
             platform: macOS-x86_64
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write
     env:
       PLATFORM: ${{ matrix.platform }}
     steps:
@@ -33,7 +36,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y libxcb-cursor0 libxkbcommon-x11-0 libegl1 libgl1 playerctl
-      - name: Test source and build application
+      - name: Test and build application
         run: |
           python -m pip install -r requirements.txt 'pyinstaller>=6.13,<7'
           python lilt.py --test
@@ -44,39 +47,35 @@ jobs:
         run: |
           dist/Lilt/Lilt --test
           tar -C dist -czf "output/Lilt-$PLATFORM.tar.gz" Lilt
+          cp Lilt.exe output/
+          zip output/Lilt-Windows.zip Lilt.exe README.md preview.png
+          zip output/Lilt-Desktop-source.zip lilt.py requirements.txt README.md
+          (cd output && sha256sum Lilt* > SHA256SUMS.txt)
       - name: Test and archive macOS
         if: runner.os == 'macOS'
         run: |
-          /usr/libexec/PlistBuddy -c 'Add :NSAppleEventsUsageDescription string Lilt uses Music and Spotify to follow the current track and playback position.' dist/Lilt.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c 'Add :NSAppleEventsUsageDescription string Lilt follows Music and Spotify playback for lyric timing.' dist/Lilt.app/Contents/Info.plist
           codesign --force --deep --sign - dist/Lilt.app
           codesign --verify --deep dist/Lilt.app
           dist/Lilt.app/Contents/MacOS/Lilt --test
           ditto -c -k --keepParent dist/Lilt.app "output/Lilt-$PLATFORM.zip"
+          (cd output && shasum -a 256 *.zip > "$PLATFORM.sha256")
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform }}
           path: output/*
-          if-no-files-found: error
-  release:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          path: downloads
-          merge-multiple: true
-      - name: Publish desktop preview
+      - name: Publish tested downloads independently
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp Lilt.exe downloads/
-          zip downloads/Lilt-Windows.zip Lilt.exe README.md preview.png
-          (cd downloads && sha256sum Lilt* > SHA256SUMS.txt)
-          if gh release view v1.1.0 >/dev/null 2>&1; then exit 0; fi
-          gh release create v1.1.0 --target "$GITHUB_SHA" --title 'Lilt 1.1.0 · Linux and macOS preview' --notes-file RELEASE.md downloads/*
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            if ! gh release view v1.1.0 >/dev/null 2>&1; then
+              gh release create v1.1.0 --target "$GITHUB_SHA" --title 'Lilt 1.1.0 · Linux and macOS preview' --notes-file RELEASE.md output/*
+            fi
+          else
+            for n in {1..30}; do
+              if gh release view v1.1.0 >/dev/null 2>&1; then break; fi
+              sleep 10
+            done
+            gh release upload v1.1.0 output/*
+          fi
