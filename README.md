@@ -1,36 +1,41 @@
-﻿# Lilt
+﻿<h1 align="center">Lilt</h1>
+<p align="center"><strong>Sing along without switching tabs.</strong><br>Three lines of synced lyrics that float above your Windows desktop.</p>
 
-**Three lines. One song. Keep your place.**
+<p align="center">
+  <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/akshcouldbeadev/Lilt?style=flat-square&amp;color=984569"></a>
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-4769ac?style=flat-square">
+  <img alt="C# and WPF" src="https://img.shields.io/badge/C%23-WPF-684893?style=flat-square">
+</p>
 
-Lilt floats synced lyrics above your Windows desktop. The line you’re singing stays bright in the middle, with the last line above and the next one waiting below. Keep your music in the browser and your lyrics where you can see them.
+<p align="center"><a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt.exe"><strong>Download for Windows</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases">Release notes</a> · <a href="#build-from-source">Build from source</a></p>
 
-## Sing along in Hinglish
+<p align="center"><img src="preview.png" width="480" alt="Lilt showing the current line in bright white between two softer lines, with a violet background and playback controls"></p>
 
-Prefer reading Hindi in Roman letters? Lilt turns **तुम ही हो** into **tum hi ho** on your device, keeping the original timing. Switch back to Devanagari in Settings. Spellings are approximate.
+## Start listening
 
-## Get started
+1. Download **Lilt.exe** and open it on a 64-bit Windows 10 or 11 PC with .NET Framework 4.8. The portable executable is unsigned. No installer is required.
+2. Play a song in a music app or browser that shares playback details with Windows. Try Apple Music on the web.
+3. Select **Enable auto lyrics**, search for a recording, or open a local LRC file from Settings.
 
-1. Download **Lilt.exe** from this repository and open it on a modern 64-bit Windows 10 or 11 PC. The standalone build is unsigned. You can also build it from source below.
-2. Start a song in your music app or browser. Try Apple Music on the web. Lilt follows the media session selected by Windows.
-3. Choose **Enable auto lyrics**, search manually, or load a local LRC file in Settings.
-4. Drag an edge to resize the window. Choose **Lyrics only** and move your pointer away to hide the controls.
+## Make the overlay yours
 
-## Make it yours
+| To do this | Try this |
+| --- | --- |
+| Keep only the lyrics visible | Select **Lyrics only** and move the pointer away. Hover to bring the controls back. |
+| Fit a corner of your screen | Drag the panel to move it or pull an edge to resize. Adjust the text size and transparency in Settings. |
+| Sing in Hinglish | Switch between **तुम ही हो** and **tum hi ho** in Settings. Lilt converts Hindi locally and keeps the timing. Spelling is approximate. |
+| Correct the timing | Select **Align**, then click the line as you hear it. Lilt saves the adjustment for that song. |
+| Find a different recording | Search by title and artist, then check the album and duration. Choose a synced result for automatic scrolling. |
 
-- **Find the right recording.** Choose a source in Settings or search for a different version by album and length.
-- **Fix a timing mismatch.** Select Align and click the line as you hear it. Lilt remembers the correction for that song.
-- **Match your desktop.** Adjust transparency and text size. Album art sets the background colors when available.
-- **Follow the music.** Click a line to seek on supported players. Scroll to preview nearby lyrics.
+## Playback and privacy
 
-## Compatibility and privacy
+Lilt follows Windows media controls. If the wrong app is active, choose a source in Settings. Some websites omit playback time or disable seeking. Use the manual timer when timing is missing. Plain lyrics support manual scrolling.
 
-Lilt uses Windows media controls. Websites decide which track details, timing and playback controls they share. If playback time is unavailable, use the manual timer. Plain lyrics support scrolling only.
-
-Automatic lookup sends the current title and artist to [LRCLIB](https://lrclib.net). Manual search sends your query. For local files, leave auto lookup off. Preferences and timing corrections stay in your Windows user profile.
+Auto lyrics sends the current title and artist to [LRCLIB](https://lrclib.net). Manual searches send your query. Leave automatic lookup off to use local files only. Window preferences and timing corrections stay in your Windows user profile.
 
 ## Build from source
 
-Use Windows PowerShell on a 64-bit Windows PC with .NET Framework 4.8, WPF and Windows Runtime metadata. Run the following from the project folder.
+From the repository folder, run these commands in 64-bit Windows PowerShell with .NET Framework 4.8, WPF and Windows Runtime metadata installed.
 
 ```powershell
 .\build.ps1
@@ -38,4 +43,10 @@ Use Windows PowerShell on a 64-bit Windows PC with .NET Framework 4.8, WPF and W
 .\Lilt.exe
 ```
 
-The local checks cover lyric display, timestamps, recording selection, resizing and Hinglish. No API key is required.
+The offline checks cover timestamps, recording selection, alignment, resizing, Hinglish and the three-line layout.
+
+## Distribution
+
+[Releases](https://github.com/akshcouldbeadev/Lilt/releases) include the standalone EXE, a portable ZIP and SHA-256 checksums. The **Lilt.Windows** NuGet tools package contains the same program under `tools/Lilt.exe`. It is intended for distributing the desktop app.
+
+[Report an issue](https://github.com/akshcouldbeadev/Lilt/issues/new) with your Windows version, playback app and steps to reproduce the problem. Please leave out private listening history.

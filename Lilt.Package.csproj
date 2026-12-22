@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <PackageId>Lilt.Windows</PackageId>
+    <Authors>akshcouldbeadev</Authors>
+    <Description>A floating three-line Windows lyrics overlay with synced lyrics, per-song alignment and local Hinglish transliteration. Open tools/Lilt.exe on Windows.</Description>
+    <RepositoryUrl>https://github.com/akshcouldbeadev/Lilt</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/akshcouldbeadev/Lilt</PackageProjectUrl>
+    <PackageTags>windows;lyrics;hinglish;wpf</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="Lilt.exe" Pack="true" PackagePath="tools/" />
+    <None Include="README.md;preview.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
