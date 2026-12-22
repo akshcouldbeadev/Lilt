@@ -1,0 +1,46 @@
+name: Publish Lilt
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without v
+        default: '1.0.0'
+        required: true
+permissions:
+  contents: read
+concurrency: lilt-publish
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Package Windows downloads
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || exit 1
+          zip "Lilt-$VERSION-Windows.zip" Lilt.exe README.md preview.png
+          sha256sum Lilt.exe *.zip > SHA256SUMS.txt
+          dotnet pack Lilt.Package.csproj -p:PackageVersion="$VERSION" -o packages
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Lilt $VERSION for Windows" --notes-file RELEASE.md Lilt.exe *.zip SHA256SUMS.txt packages/*.nupkg
+          fi
+      - name: Publish NuGet tools package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dotnet nuget push packages/*.nupkg --source "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json" --api-key "$GH_TOKEN" --skip-duplicate
+
