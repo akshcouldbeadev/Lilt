@@ -28,15 +28,16 @@ jobs:
       - name: Package Windows downloads
         run: |
           [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || exit 1
-          zip "Lilt-$VERSION-Windows.zip" Lilt.exe README.md preview.png
+          cp windows/Lilt.exe .
+          zip "Lilt-$VERSION-Windows.zip" Lilt.exe README.md docs/preview.png
           sha256sum Lilt.exe *.zip > SHA256SUMS.txt
-          dotnet pack Lilt.Package.csproj -p:PackageVersion="$VERSION" -o packages
+          dotnet pack windows/Lilt.Package.csproj -p:PackageVersion="$VERSION" -o packages
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Lilt $VERSION for Windows" --notes-file RELEASE.md Lilt.exe *.zip SHA256SUMS.txt packages/*.nupkg
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Lilt $VERSION for Windows" --notes-file docs/RELEASE.md Lilt.exe *.zip SHA256SUMS.txt packages/*.nupkg
           fi
       - name: Publish NuGet tools package
         env:

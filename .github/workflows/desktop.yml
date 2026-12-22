@@ -38,18 +38,19 @@ jobs:
           sudo apt-get install -y libxcb-cursor0 libxkbcommon-x11-0 libegl1 libgl1 playerctl
       - name: Test and build application
         run: |
-          python -m pip install -r requirements.txt 'pyinstaller>=6.13,<7'
-          python lilt.py --test
-          python -m PyInstaller --noconfirm --windowed --name Lilt --osx-bundle-identifier io.github.akshcouldbeadev.lilt --hidden-import certifi lilt.py
+          python -m pip install -r linux-macos/requirements.txt 'pyinstaller>=6.13,<7'
+          python linux-macos/lilt.py --test
+          python -m PyInstaller --noconfirm --windowed --name Lilt --osx-bundle-identifier io.github.akshcouldbeadev.lilt --hidden-import certifi linux-macos/lilt.py
           mkdir output
       - name: Test and archive Linux
         if: runner.os == 'Linux'
         run: |
           dist/Lilt/Lilt --test
           tar -C dist -czf "output/Lilt-$PLATFORM.tar.gz" Lilt
-          cp Lilt.exe output/
-          zip output/Lilt-Windows.zip Lilt.exe README.md preview.png
-          zip output/Lilt-Desktop-source.zip lilt.py requirements.txt README.md
+          cp windows/Lilt.exe output/
+          cp windows/Lilt.exe .
+          zip output/Lilt-Windows.zip Lilt.exe README.md docs/preview.png
+          zip output/Lilt-Desktop-source.zip linux-macos/lilt.py linux-macos/requirements.txt README.md docs/preview.png
           (cd output && sha256sum Lilt* > SHA256SUMS.txt)
       - name: Test and archive macOS
         if: runner.os == 'macOS'
@@ -70,7 +71,7 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             if ! gh release view v1.1.0 >/dev/null 2>&1; then
-              gh release create v1.1.0 --target "$GITHUB_SHA" --title 'Lilt 1.1.0 · Linux and macOS preview' --notes-file RELEASE.md output/*
+              gh release create v1.1.0 --target "$GITHUB_SHA" --title 'Lilt 1.1.0 · Linux and macOS preview' --notes-file docs/RELEASE.md output/*
             fi
           else
             for n in {1..30}; do

@@ -9,7 +9,7 @@
 
 <p align="center"><a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt.exe"><strong>Windows</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt-Linux-x86_64.tar.gz"><strong>Linux</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt-macOS-Universal.zip"><strong>Mac Apple silicon</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt-macOS-x86_64.zip"><strong>Mac Intel</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases">Release notes</a> · <a href="#build-from-source">Build from source</a></p>
 
-<p align="center"><img src="preview.png" width="480" alt="Lilt showing the current line in bright white between two softer lines, with a violet background and playback controls"></p>
+<p align="center"><img src="docs/preview.png" width="480" alt="Lilt showing the current line in bright white between two softer lines, with a violet background and playback controls"></p>
 
 *Windows preview shown above.* [All downloads and checksums](https://github.com/akshcouldbeadev/Lilt/releases/latest)
 
@@ -29,6 +29,7 @@ On Ubuntu 22.04 or later, install the runtime dependencies with `sudo apt instal
 Use Python 3.12 in a virtual environment. The Linux media integration still needs playerctl.
 
 ```sh
+cd linux-macos
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -62,7 +63,7 @@ Auto lyrics sends the current title and artist to [LRCLIB](https://lrclib.net). 
 
 ## Build from source
 
-For Windows, from the repository folder, run these commands in 64-bit Windows PowerShell with .NET Framework 4.8, WPF and Windows Runtime metadata installed.
+For Windows, from the `windows` folder, run these commands in 64-bit Windows PowerShell with .NET Framework 4.8, WPF and Windows Runtime metadata installed.
 
 ```powershell
 .\build.ps1
@@ -71,6 +72,12 @@ For Windows, from the repository folder, run these commands in 64-bit Windows Po
 ```
 
 The offline checks cover timestamps, recording selection, alignment, resizing, Hinglish and the three-line layout.
+
+## Project folders
+
+- [Windows](windows) contains the C# app, build script, executable and NuGet project.
+- [Linux and macOS](linux-macos) share one Python app and dependency list.
+- [Documentation](docs) contains the release notes and preview image.
 
 ## Distribution
 

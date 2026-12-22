@@ -5,7 +5,7 @@ Take the three-line lyrics overlay to Linux or Mac. This release keeps the Windo
 | Download | For |
 | --- | --- |
 | Lilt-Linux-x86_64.tar.gz | Linux x86-64 with playerctl and a graphical desktop |
-| Lilt-macOS-arm64.zip | Apple silicon |
+| Lilt-macOS-Universal.zip | Apple silicon |
 | Lilt-macOS-x86_64.zip | Intel Mac |
 | Lilt.exe | Windows 10 and 11 |
 
