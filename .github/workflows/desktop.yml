@@ -1,0 +1,82 @@
+name: Desktop builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            platform: Linux-x86_64
+          - runner: macos-15
+            platform: macOS-arm64
+          - runner: macos-15-intel
+            platform: macOS-x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Qt dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libxcb-cursor0 libxkbcommon-x11-0 libegl1 libgl1 playerctl
+      - name: Test source and build application
+        run: |
+          python -m pip install -r requirements.txt 'pyinstaller>=6.13,<7'
+          python lilt.py --test
+          python -m PyInstaller --noconfirm --windowed --name Lilt --osx-bundle-identifier io.github.akshcouldbeadev.lilt --hidden-import certifi lilt.py
+          mkdir output
+      - name: Test and archive Linux
+        if: runner.os == 'Linux'
+        run: |
+          dist/Lilt/Lilt --test
+          tar -C dist -czf "output/Lilt-$PLATFORM.tar.gz" Lilt
+      - name: Test and archive macOS
+        if: runner.os == 'macOS'
+        run: |
+          /usr/libexec/PlistBuddy -c 'Add :NSAppleEventsUsageDescription string Lilt uses Music and Spotify to follow the current track and playback position.' dist/Lilt.app/Contents/Info.plist
+          codesign --force --deep --sign - dist/Lilt.app
+          codesign --verify --deep dist/Lilt.app
+          dist/Lilt.app/Contents/MacOS/Lilt --test
+          ditto -c -k --keepParent dist/Lilt.app "output/Lilt-$PLATFORM.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: output/*
+          if-no-files-found: error
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloads
+          merge-multiple: true
+      - name: Publish desktop preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp Lilt.exe downloads/
+          zip downloads/Lilt-Windows.zip Lilt.exe README.md preview.png
+          (cd downloads && sha256sum Lilt* > SHA256SUMS.txt)
+          if gh release view v1.1.0 >/dev/null 2>&1; then exit 0; fi
+          gh release create v1.1.0 --target "$GITHUB_SHA" --title 'Lilt 1.1.0 · Linux and macOS preview' --notes-file RELEASE.md downloads/*
