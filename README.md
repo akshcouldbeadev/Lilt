@@ -7,7 +7,7 @@
   <img alt="Linux and macOS" src="https://img.shields.io/badge/Linux%20%7C%20macOS-Qt%206-684893?style=flat-square">
 </p>
 
-<p align="center"><a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt.exe"><strong>Windows</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt-Linux-x86_64.tar.gz"><strong>Linux</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt-macOS-arm64.zip"><strong>Mac Apple silicon</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt-macOS-x86_64.zip"><strong>Mac Intel</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases">Release notes</a> · <a href="#build-from-source">Build from source</a></p>
+<p align="center"><a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt.exe"><strong>Windows</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt-Linux-x86_64.tar.gz"><strong>Linux</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt-macOS-Universal.zip"><strong>Mac Apple silicon</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases/latest/download/Lilt-macOS-x86_64.zip"><strong>Mac Intel</strong></a> · <a href="https://github.com/akshcouldbeadev/Lilt/releases">Release notes</a> · <a href="#build-from-source">Build from source</a></p>
 
 <p align="center"><img src="preview.png" width="480" alt="Lilt showing the current line in bright white between two softer lines, with a violet background and playback controls"></p>
 
